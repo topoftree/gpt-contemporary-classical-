@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080807">
+<meta name="description" content="听骨开花 · 一枚会发声的标本。五乐章实验音乐与触奏作品。">
+<title>听骨开花 · Ossicle in Bloom</title>
+<!-- %%LICENSE%% -->
+<style>
+@font-face{font-family:Specimen;src:url(data:font/woff2;base64,%%FONT%%) format("woff2");font-display:swap}
+:root{color-scheme:dark;--paper:#f1ebde;--sub:#aba69c;--quiet:#918b83;--faint:#67615a;--accent:#ff5436;--edge:clamp(28px,4.8vw,100px);--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--song:Specimen,"Songti SC","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#080807;color:var(--paper);font:16px var(--song);width:100%;height:100%;overflow:hidden}
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{cursor:pointer;border:0;background:none;border-radius:0;color:inherit;display:flex;align-items:center;justify-content:center;letter-spacing:.12em;padding:0;font:inherit;transition:color .2s,background-color .2s,opacity .2s}
+button:hover{color:white}
+button:focus-visible,input:focus-visible,#field:focus-visible{outline:1px solid var(--accent);outline-offset:5px}
+button svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linejoin:round;stroke-linecap:round;flex:none}
+[hidden]{display:none!important}
+#shell{position:relative;isolation:isolate;background:#080807;height:100%;height:100dvh;min-height:290px;overflow:hidden;--top:max(env(safe-area-inset-top),4.8vh);--bottom:max(env(safe-area-inset-bottom),4.5vh)}
+#shell:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 46% 58% at 52% 44%,#201b16a3,transparent);z-index:-3}
+#film{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#field{position:absolute;top:46.5%;left:50%;transform:translate(-50%,-50%);height:min(80vh,67vw);aspect-ratio:1;touch-action:none;cursor:crosshair;z-index:0;outline-offset:-12px}
+#plate{position:absolute;left:50%;top:46.5%;width:min(80vh,67vw);aspect-ratio:1;display:block;transform:translate(-50%,-50%);pointer-events:none;mix-blend-mode:screen;z-index:-2}
+header{position:absolute;top:var(--top);left:var(--edge);right:var(--edge);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+h1,h2,h3,p{margin:0;font-weight:400}
+h1{letter-spacing:.165em;line-height:1.2;font-size:clamp(36px,3.55vw,70px);margin-left:-.03em}
+.en{font-family:Georgia,'Times New Roman',serif;font-style:italic;letter-spacing:.058em;color:#c1b7a8;font-size:clamp(16px,1.37vw,27px);line-height:1.3;margin:.55em 0 0 .06em}
+.headtools{display:flex;align-items:center;gap:21px;pointer-events:auto}
+#notes{gap:10px;font-size:15px;min-height:44px;color:#cdc7bd}
+#notes:hover,.headtools #full:hover{color:var(--accent)}
+#notes svg{width:20px}
+#full{width:44px;height:44px;margin-right:-10px;color:#cec8be}
+.headtools:has(#full:not([hidden])) #notes:after{content:"";width:1px;background:#504c45;height:14px;margin-left:15px}
+nav,aside{position:absolute;top:49%;transform:translateY(-50%);display:flex;flex-direction:column;gap:clamp(2px,1.5vh,20px)}
+nav{left:var(--edge);align-items:flex-start}
+nav button{gap:15px;color:#a8a49a;min-height:44px;font-size:clamp(15px,1.25vw,21px);letter-spacing:.2em;justify-content:flex-start}
+nav b,time,#readout,.stamp{font:400 12px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.07em}
+nav b{font-size:11px;color:#968f84}
+nav i{display:block;background:#5a554d;width:15px;height:1px;transition:width .35s;position:relative}
+nav button[aria-current=true] i{width:clamp(32px,3.4vw,68px);background:var(--accent)}
+nav button[aria-current=true] i:after{position:absolute;content:"";right:-1px;top:-2px;width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px #ff543655}
+nav button[aria-current=true] b{color:var(--accent)}
+nav button[aria-current=true],aside button[aria-pressed=true]{color:var(--paper)}
+aside{right:var(--edge);gap:clamp(15px,3.1vh,42px)}
+aside button{flex-direction:column;color:#aaa59b;letter-spacing:.2em;font-size:14px;gap:8px;min-width:56px;min-height:63px}
+aside button span{text-indent:.2em}
+aside button svg{width:44px;height:38px;stroke-width:1;transition:color .24s,transform .3s}
+aside button:hover svg{transform:scale(1.08)}
+aside button[aria-pressed=true] svg{color:var(--accent)}
+#hint{position:absolute;bottom:calc(var(--bottom) + clamp(52px,6vw,80px) + 2.2vh);width:100%;text-align:center;color:#bbb3a6;line-height:24px;letter-spacing:.18em;font-size:14px;pointer-events:none;text-shadow:0 1px 4px #000,0 0 15px #090908}
+#hint span{display:inline-flex;align-items:center;gap:10px}
+#hint svg{width:20px;height:20px;stroke:#c0b4a5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.25}
+#readout{color:#ff8266;font-size:14px}
+footer{position:absolute;left:var(--edge);right:var(--edge);bottom:var(--bottom);display:flex;align-items:center;gap:clamp(18px,2.3vw,46px)}
+#play{width:clamp(56px,4.9vw,84px);aspect-ratio:1;background:var(--paper);border-radius:100%;color:#13120f;flex:none;transition:transform .23s,background-color .23s}
+#play svg{width:40%;height:auto;fill:currentColor;stroke:none}
+#play:hover{background:#fff9eb;transform:scale(1.05)}
+#play:active{transform:scale(.95)}
+time{font-size:clamp(12px,1.05vw,17px);color:#c7bfb4}
+#time{color:var(--paper)}
+#scrub{position:relative;flex:1;height:clamp(48px,6vh,76px);cursor:pointer}
+#wave{width:100%;height:100%;display:block;pointer-events:none}
+input[type=range]{margin:0;cursor:pointer;touch-action:none}
+#seek{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0}
+#scrub:focus-within{outline:1px dotted #766354;outline-offset:5px}
+.volume{display:flex;align-items:center;gap:6px}
+#mute{width:42px;height:44px}
+#mute svg{width:23px}
+#volume{-webkit-appearance:none;appearance:none;background:transparent;height:40px;width:clamp(60px,6.2vw,110px)}
+#volume::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,#d7d1c7 var(--vol,80%),#554f48 var(--vol,80%))}
+#volume::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border-radius:50%;background:var(--paper);margin-top:-3.5px}
+#volume::-moz-range-track{height:2px;background:#554f48}
+#volume::-moz-range-progress{background:var(--paper)}
+#volume::-moz-range-thumb{width:9px;height:9px;border:none;background:var(--paper)}
+dialog{width:min(490px,92vw);max-height:88dvh;padding:clamp(26px,4vw,48px);background:#151411;border:1px solid #3b3831;color:var(--paper);box-shadow:0 20px 110px #000a;overscroll-behavior:contain;user-select:text}
+dialog::backdrop{background:#000b;backdrop-filter:blur(8px)}
+dialog #close{position:absolute;right:12px;top:12px;width:44px;height:44px}
+dialog h2{letter-spacing:.14em;font-size:29px;margin:14px 0 22px}
+.stamp{color:var(--accent);font-size:10px;letter-spacing:.22em}
+dialog p{line-height:1.98;font-size:15px;margin:14px 0;color:#c9c3b9;text-align:justify}
+dialog hr{margin:23px 0;border:none;border-top:1px solid #423e38}
+dialog strong{font-weight:normal;color:var(--paper)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;line-height:1.75;font-size:14px;margin:16px 0 0}
+dt{color:#fa735b;letter-spacing:.16em}
+dd{margin:0;color:#c8bfb5}
+#status{position:absolute;top:24%;left:50%;transform:translateX(-50%);font-size:14px;background:#201c19;color:#fff;padding:10px 18px;z-index:2}
+@media(max-height:620px) and (orientation:landscape){
+ #shell{--top:max(16px,env(safe-area-inset-top));--bottom:max(14px,env(safe-area-inset-bottom))}
+ h1{font-size:28px}.en{font-size:14px;margin-top:5px}
+ nav{top:53%;gap:0}nav button{min-height:clamp(29px,8.5vh,42px);gap:9px;font-size:14px}
+ aside{top:49%;gap:clamp(4px,2vh,17px)}aside button{flex-direction:row;min-height:40px;gap:11px;font-size:13px}aside button svg{width:32px;height:31px}
+ #play{width:46px}#scrub{height:40px}#hint{bottom:calc(var(--bottom) + 48px);font-size:12px}
+ #field{height:74vh;top:42%}#plate{width:74vh;top:42%}
+}
+@media(orientation:portrait),(max-width:680px) and (min-height:560px){
+ :root{--edge:6vw}
+ #shell{--top:max(4vh,env(safe-area-inset-top));--bottom:max(3.8vh,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;padding:var(--top) var(--edge) var(--bottom);gap:clamp(8px,2.1dvh,24px)}
+ header,nav,aside,footer,#hint,#field{position:relative;inset:auto;transform:none}
+ header{grid-row:1}
+ h1{font-size:clamp(28px,7.75vw,50px);letter-spacing:.13em}
+ .en{font-size:clamp(15px,3.75vw,22px);margin-top:5px}
+ .headtools{gap:8px}
+ #notes{font-size:13px;gap:6px}#notes svg{width:18px}
+ .headtools:has(#full:not([hidden])) #notes:after{margin-left:6px}
+ #full{margin-right:-9px}#full svg{width:19px}
+ #field{grid-row:2;justify-self:center;align-self:stretch;width:100vw;height:auto;min-height:0;aspect-ratio:auto}
+ #plate{width:0;top:0}
+ #hint{grid-row:3;font-size:clamp(12px,3.1vw,16px);height:22px;line-height:22px;letter-spacing:.12em}
+ #hint svg{width:18px;height:18px}
+ nav,aside{width:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:0}
+ aside{grid-row:4;justify-content:space-evenly}
+ aside button{min-height:46px;flex-direction:row;gap:7px;font-size:clamp(13px,3.46vw,18px);letter-spacing:.09em;flex:1}
+ aside button svg{width:clamp(32px,8vw,44px);height:auto}
+ aside button+button:before{content:"";width:1px;height:17px;background:#3b3730;position:absolute;left:0}
+ aside button{position:relative}
+ nav{grid-row:5;padding-top:clamp(10px,1.9dvh,23px);border-top:1px solid #342f29}
+ nav button{flex-direction:column;gap:6px;min-width:46px;min-height:42px;font-size:clamp(14px,3.8vw,20px);letter-spacing:.14em;text-indent:.14em;align-items:center}
+ nav b{font-size:10px;letter-spacing:.13em;display:flex;align-items:center;gap:2px}
+ nav button i{display:none}
+ nav button[aria-current=true]{color:var(--accent)}
+ nav button[aria-current=true] b:before{content:"";position:absolute;transform:translateX(-10px);width:4px;height:4px;border-radius:50%;background:var(--accent)}
+ footer{grid-row:6;gap:clamp(9px,2.7vw,24px)}
+ #play{width:clamp(48px,12vw,68px)}
+ #scrub{height:44px}
+ #volume{display:none}
+ #mute{width:35px;margin-right:-6px}
+ #mute svg{width:21px}
+ time{font-size:clamp(10px,2.9vw,15px);letter-spacing:.02em}
+}
+@media(orientation:portrait) and (max-height:700px){
+ #shell{gap:1.14dvh;--top:max(3.2vh,env(safe-area-inset-top));--bottom:max(2.7vh,env(safe-area-inset-bottom))}
+ aside button{min-height:39px}nav{padding-top:9px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="shell">
+<img id="plate" alt="黑暗中的听骨舒展成一朵多孔的白花，朱红色花丝从骨腔抽出。" draggable="false" src="data:image/png;base64,%%PLATE%%">
+<canvas id="film" aria-hidden="true"></canvas>
+<div id="field" role="button" tabindex="0" aria-label="演奏听骨。触摸或滑动，键盘可用 A S D F G H J K。"></div>
+<header>
+<div><h1>听骨开花</h1><div class="en" lang="en">Ossicle in Bloom</div></div>
+<div class="headtools">
+<button id="notes" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4.5v14Q8 17 12 20q4-3 10-1.5v-14Q16 3 12 6v14"/></svg>手记</button>
+<button id="full" aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button>
+</div>
+</header>
+<nav aria-label="跳转乐章">
+<button aria-current="true" title="00:00"><b>01</b><i></i>叩骨</button>
+<button title="00:32"><b>02</b><i></i>抽丝</button>
+<button title="01:16"><b>03</b><i></i>悬停</button>
+<button title="01:44"><b>04</b><i></i>盛放</button>
+<button title="02:40"><b>05</b><i></i>余听</button>
+</nav>
+<aside aria-label="选择触奏音色">
+<button aria-pressed="true" title="轻敲花瓣"><svg viewBox="0 0 44 38" id="glyph0"></svg><span>骨琴</span></button>
+<button aria-pressed="false" title="长按并滑动"><svg viewBox="0 0 44 38" id="glyph1"></svg><span>牵丝</span></button>
+<button aria-pressed="false" title="逆向播放乐曲碎片"><svg viewBox="0 0 44 38" id="glyph2"></svg><span>逆雨</span></button>
+</aside>
+<div id="hint"><span id="prompt"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="2.4"/><path d="M6 13a5 5 0 1 1 8-6m-10 9A8.4 8.4 0 1 1 18 7M11.5 12l3 10 2.2-4.9 5-1.9Z"/></svg><span id="instruction">轻触或滑过花瓣，弹奏骨琴</span></span><span id="readout" hidden></span></div>
+<footer>
+<button id="play" aria-label="播放" title="播放"><svg viewBox="0 0 24 24"><path id="playpath" d="M6 3.75Q6 2 7.55 3L21 11Q22.55 12 21 13L7.55 21Q6 22 6 20.25Z"/></svg></button>
+<time id="time">00:00</time>
+<div id="scrub"><canvas id="wave"></canvas><input type="range" min="0" max="192" step="0.05" value="0" aria-label="播放进度" id="seek"></div>
+<time>03:12</time>
+<div class="volume"><button id="mute" aria-label="静音" title="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="speaker" d="M16 8a6 6 0 010 8m3-11a10 10 0 010 14"/></svg></button><input id="volume" aria-label="音量" type="range" value="80" min="0" max="100"></div>
+</footer>
+<div id="status" role="status" hidden></div>
+<dialog id="journal" aria-label="作品手记">
+<button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+<div class="stamp">OSSICLE IN BLOOM　/　03′12″</div>
+<h2>听骨开花</h2>
+<p>假如一块骨头记得它听过的每一个声音，当它终于开花，会吐出哪一个音？</p>
+<p>我从一声 432 Hz 的敲击开始。把封面竖着切成细条，按明暗分配泛音。沿朱红色的花丝取点，落点越靠右，声音越偏向右耳。扫描的方向决定了敲击的先后。</p>
+<p>在第 76 秒，节拍突然消失。开头八秒的声音被剪成短短的颗粒，倒着落回耳朵里。等你走到最后一段，最初的旋律已经学会了倒着走。</p>
+<hr>
+<p><strong>它也会听你。</strong> 在前四章跟着音乐弹奏，最后十二次落指的音高会留在这一页里。「余听」开始时，它们会从另一侧倒序回来。曲终或关闭页面，记忆就消散。</p>
+<p><strong>触碰画面就能演奏。暂停原曲，也能独奏。</strong> 从下往上滑，音高会升高。左右移动，声音跟着你穿过双耳。</p>
+<dl><dt>骨琴</dt><dd>敲击或划过花瓣。骨面越亮，敲出的泛音越清脆。</dd>
+<dt>牵丝</dt><dd>按住拉出长音，滑动弯曲音高，松手让它消散。</dd>
+<dt>逆雨</dt><dd>触碰不同位置，唤起开头八秒里不同的声音碎片。</dd></dl>
+<hr>
+<p>点击乐章名可以跳听。空格控制播放，数字 1 到 3 选择音色，A S D F G H J K 演奏。</p>
+</dialog>
+</main>
+<audio id="track" preload="auto" playsinline src="data:audio/mpeg;base64,%%MP3%%"></audio>
+<script>
+'use strict';
+const score=%%EVENTS%%, energy=%%METER%%, tape='%%SEED%%';
+%%PLAYER%%
+%%INSTRUMENT%%
+%%GARDEN%%
+</script>
+</body></html>
