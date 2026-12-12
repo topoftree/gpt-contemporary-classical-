@@ -5,7 +5,7 @@ All onsets are in seconds. Fractional key numbers specify microtones.
 from engine import add, events, P, M, B, G, W, R, F, A
 import random, math
 
-# These rests are cut into both the source and its reverberation.
+# Interior rests release instruments into the room. Only the last cut stops the master.
 # The width of the central incision is 2.36 seconds.
 CUTS=[(1.156,1.67),(5.812,6.042),(6.202,6.467),(6.584,6.709),
       (11.75,12.74),(19.48,19.92),(23.82,23.976),(30.39,31.12),
@@ -225,7 +225,7 @@ def four():
     scratch(118.23,30,50,5.988,61,-.2)
     R(124,33,3.43,54,.11)
     R(124,39,2.71,55,-.16)
-    # Leave no tail behind the cut, including on the room buses.
+    # Let the four bell spectra decay across the missing downbeat.
     # There is deliberately no event at 124.000.
 
 def five():

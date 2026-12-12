@@ -4,7 +4,7 @@ import argparse, csv, base64
 HERE=Path(__file__).resolve().parent
 cli=argparse.ArgumentParser(description='Generate the self-contained interactive score for Incision.')
 cli.add_argument('--input',type=Path,default=HERE,help='Directory with score.csv and rests.csv')
-cli.add_argument('--mp3',type=Path,default=HERE.parent/'Incision.mp3')
+cli.add_argument('--mp3',type=Path,default=HERE/'render'/'Incision.mp3')
 cli.add_argument('--out',type=Path,default=HERE/'render'/'Incision.html')
 args=cli.parse_args()
 def data(path):
@@ -15,17 +15,17 @@ def rows(path):
 score=rows('score.csv')
 holes=[(float(a),float(b)) for a,b in rows('rests.csv')]
 chapters=[
- ('裂口','钢琴砸出一簇紧挨的音。尾音被切断，琴槌在远处回落。'),
+ ('裂口','钢琴砸出一簇紧挨的音。低音在琴箱里慢慢散开，琴槌在远处回落。'),
  ('空键','踏板和击弦机占据前景。短音越来越密，按键的动作和琴弦的声音逐渐错开。'),
  ('分裂的 A','同一个音从六条路滑开。相邻的频率在两耳间忽明忽暗。'),
  ('反向的钟','倒放的余响从四周逼近。02:04，全曲正中，敲击的位置空了出来。'),
- ('空拍','2.36 秒的空白过后，一枚琴槌先归位。D、降 E、A、降 A，原曲的四个音终于聚到一起。'),
+ ('空拍','四层钟声在空拍里渐弱，高音先散，低音留得最久。2.36 秒后，一枚琴槌归位。D、降 E、A、降 A，原曲的四个音终于聚到一起。'),
  ('十二个音','十二音序列轮流落在琴键、制音弦和模拟的硬物上。听它怎样越跑越快。'),
- ('黑块','低处的短击向前挤压，高处的亮点却越走越慢。两条速度相反的线在静默里一起断开。'),
+ ('黑块','低处的短击向前挤压，高处的亮点却越走越慢。两条线一同停下，余音还在。'),
  ('敲响','03:48，低钟终于正向敲响。最后一个和弦还在振动，录音就被切开了。')]
 def clock(t):return '%02d:%02d'%(t//60,t%60)
 s='''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>冰下有钟 II · 切口 / INCISION</title><style>
+<title>冰下有钟 II · 切口（余音版） / INCISION</title><style>
 *{box-sizing:border-box}html{background:#f1eadb;color:#151512;font:16px/1.65 system-ui,sans-serif}
 body{max-width:930px;margin:auto;padding:clamp(14px,4vw,40px) clamp(15px,4vw,36px) 50px}
 header{display:grid;grid-template-columns:minmax(0,38%) 1fr;align-items:end;gap:clamp(13px,4vw,42px)}
@@ -50,9 +50,9 @@ svg{display:block;width:100%;height:clamp(107px,16vw,153px)}
 @media(max-width:420px){h2{font-size:18px;gap:8px}small,time,b{font-size:11px}header small{margin-bottom:.5em}}
 </style></head><body>
 <header><img alt="冰下有钟 II · 切口，唱片封面" width="1254" height="1254" src="data:image/jpeg;base64,@ART@">
-<div><small>INCISION　/　04′08″</small><h1>冰下有钟 II<em>切口</em></h1><div class="rule"></div></div></header>
+<div><small>余音版　/　04′08″</small><h1>冰下有钟 II<em>切口</em></h1><div class="rule"></div></div></header>
 <nav><audio controls preload="metadata" src="data:audio/mpeg;base64,@SOUND@"></audio></nav>
-<p class="guide">轻点图谱可跳听。每行 31 秒，竖向白缝为静默。</p>
+<p class="guide">轻点图谱可跳听。每行 31 秒，浅色竖带标出停顿，亮度随余音渐退。末尾的白缝是截断。</p>
 <p>越高的点代表越高的音区。白点是琴键和机械敲击，灰色长线是滑音与颗粒，橙色是钟体和金属共振。</p>
 '''
 for i,(name,desc) in enumerate(chapters):
@@ -75,10 +75,13 @@ for i,(name,desc) in enumerate(chapters):
             if k=='reverse':x,q=q,x
             if k in ('reverse','bell'):h*=2.15
             s+=f'<path d="M{x} {y-h*.56:.1f} L{q} {y} L{x} {y+h*.56:.1f}Z" fill="{color}" opacity=".71"/><path d="M{x} {y-h:.1f}v{2*h:.1f}" stroke="{color}" stroke-width="1.7" vector-effect="non-scaling-stroke"/>'
+    s+=f'<defs><linearGradient id="tail{i}"><stop stop-color="#f1eadb" stop-opacity=".9"/><stop offset="1" stop-color="#f1eadb" stop-opacity=".15"/></linearGradient></defs>'
     for a,b in holes:
-        if b>t and a<t+31:s+=f'<rect x="{xx(a)}" width="{(b-a)*32:.2f}" y="0" height="152" fill="#f1eadb"/>'
+        if b>t and a<t+31:
+            fill='#f1eadb' if b==248 else f'url(#tail{i})'
+            s+=f'<rect x="{xx(a)}" width="{(b-a)*32:.2f}" y="0" height="152" fill="{fill}"/>'
     s+=f'</svg><i></i></button><p>{desc}</p></article>'
-s+='''<footer>1,627 个声音事件，42 处静默。钢琴和机械声取自 Alexander Holm 的 <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>，按 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> 使用，经过变调、颗粒处理、倒放与频谱重构。</footer>'''
+s+='''<footer>1,627 个声音事件，41 处停顿，1 处终止截断。钢琴和机械声取自 Alexander Holm 的 <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>，按 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> 使用，经过变调、颗粒处理、倒放与频谱重构。</footer>'''
 js=(HERE/'listener.js').read_text(encoding='utf-8')
 s+='<script>'+js+'</script></body></html>'
 args.out.parent.mkdir(parents=True,exist_ok=True)

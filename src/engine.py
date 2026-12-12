@@ -118,7 +118,7 @@ modes={
  'wood':([1,1.473,2.99,4.12,5.81,7.61,10.08],
          [1,.28,.5,.33,.18,.11,.07],[1,.68,.49,.36,.31,.29,.16])
 }
-def modal(p,d,v,kind):
+def modal(p,d,v,kind,partials=None):
     t=times(d)
     n=len(t)
     freq=hz(p)
@@ -129,10 +129,16 @@ def modal(p,d,v,kind):
         if freq*r>16500 or freq*r<24: continue
         u=t[:round(decay*n)]
         a=vol*rng.uniform(.87,1.13)*(min(1,v/74)**(.10*j))
-        phase=(2*PI*freq*r)*u+rng.uniform(0,6.28)
+        phase0=rng.uniform(0,6.28)
+        phase=(2*PI*freq*r)*u+phase0
         m=np.sin(phase)
+        if partials is not None:
+            partials.append((freq*r,phase0,a,decay))
         if j<=5 and not wood:
-            m+=.53*np.sin(phase+2*PI*rng.uniform(.32,1.31)*(1+.13*j)*u+1.3)
+            beat=rng.uniform(.32,1.31)*(1+.13*j)
+            m+=.53*np.sin(phase+2*PI*beat*u+1.3)
+            if partials is not None:
+                partials.append((freq*r+beat,phase0+1.3,.53*a,decay))
         x[:len(u)]+=a*m*np.exp(-(6.9/(d*decay))*u)
     x*=ramp(t/(.006 if bell else .0012))
     z=noise(min(n,5400))
@@ -141,7 +147,10 @@ def modal(p,d,v,kind):
     x*=ramp((t[-1]-t)/.013)
     base={'wood':-29.2,'bell':-25.8,'ice':-29.7}[kind]
     level=base+28*math.log10(v/60)-max(0,p-68)*.125
-    return x*(gain(level)/rms(x[:min(n,6600 if not wood else 2550)]))
+    scale=gain(level)/rms(x[:min(n,6600 if not wood else 2550)])
+    if partials is not None:
+        partials[:]=[(f,ph,a*scale,decay) for f,ph,a,decay in partials]
+    return x*scale
 
 def bowed(p,end,d,v,col):
     # Breathy, mobile bow contact. col=0 is almost a sine; col=1 brings
@@ -215,27 +224,42 @@ def response(rt,far,side):
         y+=early*(.65/np.linalg.norm(early))
     return y/np.linalg.norm(y)
 
-def convolve(x,ir):
+def room_loss(rests):
+    # Extra absorption while the players release. A cumulative loss in dB
+    # lets old reflections keep fading while new notes enter at full level.
+    knots=[0.]
+    loss=[0.]
+    for a,b in rests:
+        knots.extend((a*SR,b*SR))
+        loss.extend((loss[-1],loss[-1]+4+min(3,1.3*(b-a))))
+    return np.interp(np.arange(LENGTH*SR),knots,loss).astype('f')
+
+def convolve(x,ir,loss):
     # uniform streaming overlap-add with bounded scratch memory
     step=2**18
     size=fft.next_fast_len(step+len(ir)-1)
     spec=fft.rfft(ir,size)
     wet=np.zeros(len(x),'f')
     for i in range(0,len(x),step):
-        val=fft.irfft(fft.rfft(x[i:i+step],size)*spec,size)
-        m=min(len(wet)-i,len(val))
-        wet[i:i+m]+=val[:m]
+        # Each echo from s to t loses exactly loss[t] - loss[s] dB.
+        # Subtract a local reference for numerical precision.
+        src=x[i:i+step]
+        m=min(len(wet)-i,len(src)+len(ir)-1)
+        attenuation=gain(loss[i]-loss[i:i+m])
+        val=fft.irfft(fft.rfft(src/attenuation[:len(src)],size)*spec,size)
+        wet[i:i+m]+=val[:m]*attenuation
     return wet
 
-def space(dry,room,depth):
+def space(dry,room,depth,rests):
     global rng
     rng=np.random.default_rng(29570)
     print('Rendering acoustic spaces',flush=True)
+    loss=room_loss(rests)
     room=filtered(room,113,'highpass')
     depth=filtered(depth,177,'highpass')
     for ch in range(2):
-        ambience=convolve(.76*room[:,ch]+.24*room[:,1-ch],response(1.31,False,ch))
-        ambience+=convolve(depth,response(6.11,True,ch))
+        ambience=convolve(.76*room[:,ch]+.24*room[:,1-ch],response(1.31,False,ch),loss)
+        ambience+=convolve(depth,response(6.11,True,ch),loss)
         dry[:,ch]+=ambience*.88
     return filtered(dry,26,'highpass',order=2)
 
@@ -391,13 +415,65 @@ def scrape(p,d,v,end,col):
     x*=pressure**1.25*fin(t,d,(.56 if col>0 else .035)*d,(.092 if col>0 else .69)*d)
     return level(x,v,-30)
 
-def backwards(p,d,v):
-    x=modal(p,d,v,'bell')[::-1].copy()
+def backwards(p,d,v,arrival,rests):
+    # Carry the same modes through a rest, with no new strike or noise burst.
+    ringing=next(((a,b) for a,b in rests if abs(a-arrival)<.11),None)
+    modes_at_crest=[] if ringing else None
+    x=modal(p,d,v,'bell',modes_at_crest)[::-1].copy()
     t=np.arange(len(x),dtype='f')/SR
     x*=fin(t,d,.075,.007)
-    return x
+    if not ringing:
+        return x
 
-def perform(score):
+    a,b=ringing
+    # The reversed strike fades into free vibration just before the gap.
+    # Bass modes ring longest. High partials and closely spaced gestures
+    # have much shorter releases, leaving room for the next attack.
+    rt=(.44+1.57*(b-a))*2**((38-p)/68)
+    pivot=len(x)-round(max(.012,arrival-a)*SR)
+    overlap=round(.028*SR)
+    start=pivot-overlap
+    u=np.arange(-overlap,round(rt*SR),dtype='d')/SR
+    clock=(len(x)-1-pivot)/SR-u
+    tail=np.zeros(len(u),'f')
+    for f,phase,amp,decay in modes_at_crest:
+        env=np.exp(-6.91*(np.maximum(0,u)/rt+np.maximum(clock,0)/d)/decay)
+        tail+=amp*np.sin(2*PI*f*clock+phase)*env
+    tail*=.39*ramp((u[-1]-u)/.038)
+    blend=ramp(1+u[:overlap]/(overlap/SR))
+    tail[:overlap]=x[start:pivot]*(1-blend)+tail[:overlap]*blend
+    return np.concatenate((x[:start],tail))
+
+# Release times in seconds to fall by 60 dB after the player stops.
+# A struck key can ring only once. Sustained gestures may resume in
+# progress after a rest, without restarting their phase or their sample.
+RELEASE={'key':.51,'bow':.31,'scrape':.12,'cloud':.15,
+         'friction':.16,'residue':.41,'breath':.22,'bolt':.23,'reverse':.23}
+
+def articulate(x,at,k,p,d,rests):
+    if k not in RELEASE:
+        return
+    for a,b in rests:
+        if a>=at+len(x)/SR:
+            break
+        if a<at:
+            continue
+        if k=='reverse' and abs(at+d-a)<.11:
+            break  # already continued by backwards()
+        rt=min(RELEASE[k],1.65*(b-a))
+        if k=='key':
+            rt*=2**((55-p)/86)
+        i=round(a*SR)-round(at*SR)
+        stop=len(x) if k=='key' else min(len(x),round(b*SR)-round(at*SR)+round(.038*SR))
+        t=np.arange(stop-i,dtype='f')/SR
+        release=np.exp(-6.91*t/rt)
+        if k!='key':
+            release+=(1-release)*ramp((t-(b-a))/.038)
+        x[i:stop]*=release[:,None]
+        if k=='key':
+            break
+
+def perform(score,rests=()):
     global rng
     dry=np.zeros((LENGTH*SR,2),'f')
     room=np.zeros_like(dry)
@@ -419,16 +495,17 @@ def perform(score):
         elif k=='residue': x=residue(p,d,v,end,col)
         elif k=='scrape': x=scrape(p,d,v,end,col)
         elif k=='bolt': x=bolt(p,d,v,end,col)
-        elif k=='reverse': x=backwards(p,d,v)
+        elif k=='reverse': x=backwards(p,d,v,at+d,rests)
         else: x=modal(p,d,v,k)
         i=round(at*SR)
         o=slice(i,i+len(x))
         pan=np.clip(pan,-.94,.94)
         if x.ndim==1: x=x[:,None]
         x=x[:len(dry[o])]*np.array([(1-pan)**.5,(1+pan)**.5],'f')
+        articulate(x,at,k,p,d,rests)
         a,b=sends[k]
         dry[o]+=x
         room[o]+=x*(a*send)
         deep[o]+=(x[:,0]+x[:,1])*(.5*b*send)
     sample.cache_clear()
-    return space(dry,room,deep)
+    return space(dry,room,deep,rests)

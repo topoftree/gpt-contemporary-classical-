@@ -8,7 +8,7 @@ import numpy as np
 from mutagen.flac import FLAC, Picture
 from mutagen.id3 import ID3, APIC
 from engine import SR,LENGTH,HERE
-TITLE='冰下有钟 II · 切口'
+TITLE='冰下有钟 II · 切口（余音版）'
 CREDIT=('Piano and action samples from Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0. '
         'https://archive.org/details/SalamanderGrandPianoV3 | https://creativecommons.org/licenses/by/3.0/ | '
         'Repitched, processed, granulated, reversed and combined with synthesis.')
@@ -19,17 +19,12 @@ def data(dest,ev):
         writer.writerow(['start_s','end_s'])
         writer.writerows(score.CUTS)
 
-def rests(audio):
-    # Interrupt every signal, even the room. Half-cosine splices prevent
-    # accidental digital clicks without rounding the cut into a fade-out.
+def final_cut(audio):
+    # Only the terminal splice remains on the master bus.
+    i=round(score.CUTS[-1][0]*SR)
     r=round(.004*SR)
-    gate=(.5+.5*np.cos(np.linspace(0,np.pi,r))).astype('f')
-    for start,end in score.CUTS:
-        i,j=round(start*SR),round(end*SR)
-        audio[i-r:i]*=gate[:,None]
-        audio[i:j]=0
-        if j<len(audio): audio[j:j+r]*=gate[::-1,None]
-    return audio
+    audio[i-r:i]*=(.5+.5*np.cos(np.linspace(0,np.pi,r)))[:,None]
+    audio[i:]=0
 
 def master(y):
     # Slow fader rides. The most intense two arrivals retain peak headroom.
@@ -46,7 +41,7 @@ def master(y):
            (213,-1.17),(215,1.25),(217,2.72),(221,3.12),(226,2.64),
            (228,3.82),(229.48,3.18),(230.47,1.78),(238,2.42),(242,2.62),(246,1.01),(247,-.33)]
     t,g=zip(*rides)
-    rests(y)
+    final_cut(y)
     for i in range(0,len(y),SR*4):
         x=y[i:i+SR*4]
         sec=(i+np.arange(len(x)))/SR
@@ -100,4 +95,4 @@ if __name__=='__main__':
     if not args.score_only:
         missing=[s for s in e.needs(ev) if not (e.OGG/s).exists()]
         if missing: raise FileNotFoundError('Missing samples in ogg/: '+', '.join(missing))
-        export(master(e.perform(ev)),args.out,args.mp3)
+        export(master(e.perform(ev,score.CUTS[:-1])),args.out,args.mp3)
