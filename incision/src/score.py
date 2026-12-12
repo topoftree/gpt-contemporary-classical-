@@ -5,7 +5,7 @@ All onsets are in seconds. Fractional key numbers specify microtones.
 from engine import add, events, P, M, B, G, W, R, F, A
 import random, math
 
-# Interior rests release instruments into the room. Only the last cut stops the master.
+# Three incisions in the full mix. All other rests keep the acoustic space alive.
 # The width of the central incision is 2.36 seconds.
 CUTS=[(1.156,1.67),(5.812,6.042),(6.202,6.467),(6.584,6.709),
       (11.75,12.74),(19.48,19.92),(23.82,23.976),(30.39,31.12),
@@ -19,6 +19,11 @@ CUTS=[(1.156,1.67),(5.812,6.042),(6.202,6.467),(6.584,6.709),
       (186.53,187.672),(192.788,193.29),(199.77,199.953),(200.11,200.257),
       (200.383,200.55),(202.049,202.91),(213.918,214.64),(215.97,217.13),
       (226.51,226.834),(240.318,241.51),(247.018,248)]
+# The transitions have different functions: lost downbeat, break, ending.
+SPLICES={124: .0035, 213.918: .0025, 247.018: .004}
+SILENCES=[(a,b) for a,b in CUTS if a in SPLICES]
+RELEASES=[(a,b) for a,b in CUTS if a not in SPLICES]
+assert len(SILENCES)==3 and len(RELEASES)==39
 CELL=(0,1,-5,6)
 ATTACKS=(0,3,13,31)
 # A twelve-note row rearranges the four-note cell. Its transpositions
@@ -206,7 +211,12 @@ def four():
         p=r+(18 if j%2 else 7)
         halo(at,p,p+(-1)**j*(.34+.22*j),d,51+j*1.8,.42*(-1)**j)
         fog(at+.06,r,r+(-1)**j*8.6,d-.08,49+2.25*j,.08)
-        reverse(at+d,r,d*.92,53+j*4,.35*(-1)**(j+1))
+        if j==4:
+            # Let the four swells aim just past 124 s. The splice catches
+            # them before the damped head of any one sample can arrive.
+            reverse(124.016,38,d*.92+.016,70,.57)
+        else:
+            reverse(at+d,r,d*.92,53+j*4,.35*(-1)**(j+1))
     F(95.2,73,5.8,48,.39,46)
     br(98.31,74,.15,51,.5)
     br(98.56,75,.13,39,-.5)
@@ -217,20 +227,19 @@ def four():
         halo(108.18+j*1.27,p,q,8.32-j*1.27,49-j*.5,.22*(-1)**j,.8)
     scratch(111.83,71,29.5,4.72,53,.64)
     scatter(114.41,1.88,21,90,29,59,-1)
-    reverse(124,26,7.117,70,-.14)
-    reverse(124,62.12,4.372,62,.41)
-    reverse(124,74.8,2.836,51,-.6)
+    reverse(124.013,26,7.130,73,-.27)
+    reverse(124.019,62.12,4.391,63,.82)
+    reverse(124.023,74.8,2.859,54,-.87)
     A(116.87,38.25,8.06,57,-.28,38,.61)
     A(117.33,37.82,7.42,54,.27,38,.69)
     scratch(118.23,30,50,5.988,61,-.2)
-    R(124,33,3.43,54,.11)
-    R(124,39,2.71,55,-.16)
-    # Let the four bell spectra decay across the missing downbeat.
+    R(124.042,33,3.472,54,.11)
+    R(124.047,39,2.757,55,-.16)
     # There is deliberately no event at 124.000.
 
 def five():
     # 124 / The missing impact is answered by one hammer resetting.
-    keybed(126.376,60,68,.04,-7,.395)
+    add(126.36,'action',60,.395,60,.01,col=-7,send=.12)
     pedal(127.11,44,False,-9)
     P(128.26,74,48,1.46,send=1.36)
     P(128.617,75,36,1.02,send=1.29)
@@ -331,7 +340,9 @@ def seven():
         if d>2:
             scratch(t+.11,root+17,root-5,d-.01,68,-.28)
             fog(t+.21,root-5,root+23,d-.21,57,.26)
-            reverse(t+d,root,d*.68,67,-.1)
+            # Sustain the last metallic crescendo past the cut, keeping its onset.
+            stretch=.072 if t==202.94 else 0
+            reverse(t+d+stretch,root,d*.68+stretch,67,-.1)
     F(193.33,34,6.51,58,.66,69)
     for j,dt in enumerate([199.591,199.96,200.273]):
         bunch(dt,[33,39,44,50+j,57,63],69,.151,.004)
@@ -345,11 +356,15 @@ def seven():
         bunch(at,[r,r+1,r+13,r+18],61+j*2,.342,.012)
     scratch(209.438,38,27,4.495,68,.04)
     R(213.94,26,1.932,65)
-    # A dry restatement, heard through four cuts in the paper.
+    # The 0:3:13:31 rhythm in miniature. It starts close to the listener;
+    # with each attack, the ringing grows longer and the stereo field opens.
     for j,step in enumerate(ATTACKS):
-        t=214.675+step*.037
-        br(t,38+CELL[j],.172,82-j*4,(-1)**j*.39)
-        keybed(t+.007,80+CELL[j],66,.03,-11)
+        t=214.64+step*.037
+        p=38+CELL[j]
+        pan=(.03,-.22,.46,-.74)[j]
+        add(t,'bolt',p,(.093,.132,.188,.305)[j],80-j*4,pan,p-.67,.83,
+            (.12,.32,.73,1.37)[j])
+        keybed(t+.007,80+CELL[j],64-3*j,-pan*.56,-11)
 
 def eight():
     # 217 / Absent keys. The first forward stroke of the bell.
@@ -382,7 +397,10 @@ def eight():
     G(244.69,79.51,41,2.7,.44)
     br(245.45,80.18,.218,51,.01,1)
     scratch(245.59,32,39,1.52,53,-.18)
-    bunch(246.672,[26,38,39,44,57,68],68,1.02,.009)
+    # Final sonority. Open from the centre to both sides over 75 ms.
+    for i,p in enumerate((26,38,39,44,57,68)):
+        P(246.672+.015*i,p,(66,55,48,51,52,57)[i],1.02,
+          (-.03,.13,-.22,.34,-.51,.68)[i],send=.96)
     reverse(247.038,38,1.382,67,.11)
 
 def compose():

@@ -250,18 +250,29 @@ def convolve(x,ir,loss):
         wet[i:i+m]+=val[:m]*attenuation
     return wet
 
-def space(dry,room,depth,rests):
+def space(dry,room,depth,rests,silences):
+    # Use the same two impulse responses throughout, but start all convolution
+    # and filter histories from zero on the far side of each digital silence.
     global rng
     rng=np.random.default_rng(29570)
     print('Rendering acoustic spaces',flush=True)
     loss=room_loss(rests)
-    room=filtered(room,113,'highpass')
-    depth=filtered(depth,177,'highpass')
-    for ch in range(2):
-        ambience=convolve(.76*room[:,ch]+.24*room[:,1-ch],response(1.31,False,ch),loss)
-        ambience+=convolve(depth,response(6.11,True,ch),loss)
-        dry[:,ch]+=ambience*.88
-    return filtered(dry,26,'highpass',order=2)
+    ir=[(response(1.31,False,ch),response(6.11,True,ch)) for ch in range(2)]
+    start=0
+    for a,b in [*silences,(LENGTH,LENGTH)]:
+        stop=round(a*SR)
+        if stop>start:
+            sl=slice(start,stop)
+            near=filtered(room[sl],113,'highpass')
+            far=filtered(depth[sl],177,'highpass')
+            for ch,(early,late) in enumerate(ir):
+                ambience=convolve(.76*near[:,ch]+.24*near[:,1-ch],early,loss[sl])
+                ambience+=convolve(far,late,loss[sl])
+                dry[sl,ch]+=ambience*.88
+            dry[sl]=filtered(dry[sl],26,'highpass')
+        start=round(b*SR)
+        dry[stop:start]=0
+    return dry
 
 def parts(ev,folder):
     with (folder/'score.csv').open('w',encoding='utf-8-sig',newline='') as fp:
@@ -473,7 +484,7 @@ def articulate(x,at,k,p,d,rests):
         if k=='key':
             break
 
-def perform(score,rests=()):
+def perform(score,rests=(),silences=()):
     global rng
     dry=np.zeros((LENGTH*SR,2),'f')
     room=np.zeros_like(dry)
@@ -498,14 +509,29 @@ def perform(score,rests=()):
         elif k=='reverse': x=backwards(p,d,v,at+d,rests)
         else: x=modal(p,d,v,k)
         i=round(at*SR)
-        o=slice(i,i+len(x))
+        # Nothing may start in a splice or outlive it on any bus.
+        stop=min(i+len(x),len(dry))
+        for a,b in silences:
+            if a<=at<b:
+                raise ValueError(f'Attack in a silent interval at {at}')
+            if at<a:
+                stop=min(stop,round(a*SR))
+                break
+        o=slice(i,stop)
         pan=np.clip(pan,-.94,.94)
         if x.ndim==1: x=x[:,None]
         x=x[:len(dry[o])]*np.array([(1-pan)**.5,(1+pan)**.5],'f')
+        if k=='reverse' and abs(at+d-124)<.05:
+            # Converge the four bells to the centre in the last 1.8 seconds.
+            t=(np.arange(len(x),dtype='f')+i)/SR
+            motion=ramp((t-122.2)/1.8)
+            moving=pan*(1-.98*motion)
+            x[:,0]*=np.sqrt((1-moving)/(1-pan))
+            x[:,1]*=np.sqrt((1+moving)/(1+pan))
         articulate(x,at,k,p,d,rests)
         a,b=sends[k]
         dry[o]+=x
         room[o]+=x*(a*send)
         deep[o]+=(x[:,0]+x[:,1])*(.5*b*send)
     sample.cache_clear()
-    return space(dry,room,deep,rests)
+    return space(dry,room,deep,rests,silences)

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2ede1">
+<title>冰下有钟 II · 切口（第三版 · 空拍）</title>
+<style>@STYLE@</style>
+</head><body>
+<button class="deck" type="button" aria-label="播放《冰下有钟 II · 切口》">
+  <span class="record" aria-hidden="true">
+    <img class="pressing" alt="" src="data:image/webp;base64,@DISC@">
+    <img class="light" alt="" src="data:image/webp;base64,@LIGHT@">
+  </span>
+  <span class="sleeve"><img alt="冰下有钟 II · 切口" width="1254" height="1254" src="data:image/jpeg;base64,@ART@"></span>
+</button>
+<header class="strip">
+  <h1>冰下有钟 II · 切口<small>第三版 / 空拍</small></h1>
+  <button class="status" type="button" aria-label="播放">
+    <span class="hint">轻触封面播放</span>
+    <span class="time" hidden><span class="position">00:00</span><span class="slash">/</span>04:08</span>
+  </button>
+</header>
+<p class="err" role="alert" hidden>无法播放，请重新点按封面。</p>
+<main aria-label="交互图谱，轻点任意位置跳听">@SCORE@</main>
+<section class="cues" aria-label="三处截断">
+  <p>三处截断 · 从前 8 秒听起</p>
+  <button type="button" class="mark" data-cut="124">02:04.000</button>
+  <button type="button" class="mark" data-cut="213.918">03:33.918</button>
+  <button type="button" class="mark" data-cut="247.018">04:07.018</button>
+</section>
+<details>
+<summary>听谱说明</summary>
+<p>轻触封套、唱片或时间可播放和暂停。点按图谱可直接跳听。每行 31 秒，位置越高，音区越高。</p>
+<p>白点代表琴键和机械敲击，灰线代表滑音与颗粒，橙色代表钟声与金属共振。浅色渐变为余音，实心白缝为静默。</p>
+<ol>@NOTES@</ol>
+</details>
+<footer>钢琴与机械声取自 Alexander Holm 的 <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>，按 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> 使用，经变调、颗粒处理、倒放与频谱重构。</footer>
+<audio hidden preload="metadata" playsinline src="data:audio/mpeg;base64,@SOUND@"></audio>
+<script>@SCRIPT@</script>
+</body></html>
