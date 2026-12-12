@@ -10,6 +10,6 @@
 
 ## 01　[冰下有钟 II · 切口（第三版 · 空拍） / INCISION](https://topoftree.github.io/gpt-contemporary-classical-/incision/Incision.html)
 
-**04:08**　预置钢琴、击弦机与固定电子声部。轻触封套播放，点击唱片暂停。八行图谱可直接跳听，39 处余音与 3 处截断分别以渐变和实色标出。
+**04:08**　预置钢琴、击弦机与固定电子声部。轻触封套播放，点击唱片暂停。八行图谱可直接跳听，浅灰竖线标出余音起点，双线之间的空白标出静默。
 
 [作品目录与手记](https://github.com/topoftree/gpt-contemporary-classical-/tree/main/incision)　·　[MP3](https://github.com/topoftree/gpt-contemporary-classical-/raw/refs/heads/main/incision/Incision.mp3)　·　[离线 HTML](https://github.com/topoftree/gpt-contemporary-classical-/raw/refs/heads/main/incision/Incision.html)　·　[离线 ZIP](https://topoftree.github.io/gpt-contemporary-classical-/incision/Incision-offline.zip)

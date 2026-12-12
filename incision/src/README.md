@@ -31,9 +31,10 @@ python play.py --input render
 
 - `score.py` 的 one 到 eight 编排八段音乐。CUTS 列出 42 处停顿，SPLICES 标记其中三次总截断以及各自的消爆音窗长。
 - `score.csv` 列出 1,627 个事件，时间以秒计。MIDI 音高 69 对应 440 Hz，小数表示微分音。pan 从 −1 到 1 对应左至右，end_midi 表示滑音终点。事件的谱面时值可以越过截断点。
-- `rests.csv` 的 release 表示自然收声，silence 表示截断。图谱用渐变和实色白缝区分两者。点击图谱下方的三个时间标记可从对应截断的前 8 秒听起。
+- `rests.csv` 的 release 表示自然收声，silence 表示截断。浅灰竖线标出余音起点，两条竖线间的空白标出静默。点击图谱下方的三个时间标记可从对应截断的前 8 秒听起。
 - `engine.py` 合成乐器、安排声像、模拟两层空间。倒放钟声的振动模式、琴弦颗粒和击弦机械声由固定种子控制。`incision.py` 处理总音量、截断、峰值控制和文件输出。
-- `play.py` 将 `deck.html`、`listener.css`、`listener.js`、两份 CSV、音轨和图片打包成单个 HTML 文件。生成网页只需 Python 标准库。
+- `play.py` 将 `deck.html`、`listener.css`、`listener.js`、两份 CSV、音轨、图片和字体打包成单个 HTML 文件。生成网页只需 Python 标准库。
+- `regular.woff2` 和 `bold.woff2` 为 Noto Serif CJK SC 的字形子集，许可见 [OFL.txt](OFL.txt)。字体和许可均已嵌入离线页面。
 - `pressing.webp` 包含唱片刻纹和纸标，随播放以每分钟 33⅓ 转旋转。`reflection.webp` 是独立的反光层，跟随盘面倾角变化。系统启用减少动态效果时，页面直接切换静态位置。
 - 在本目录运行 `python3 play.py --mp3 ../Incision.mp3 --out ../Incision.html --zip ../Incision-offline.zip`，可用仓库附带的录音重建网页和离线包。
 - `cover.jpg` 为沿用的封面，`cover-prompt.txt` 保存封面提示词。

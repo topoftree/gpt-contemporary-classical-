@@ -3,7 +3,7 @@
   const find = selector => document.querySelector(selector)
   const audio = find('audio'), deck = find('.deck'), status = find('.status')
   const sleeve = find('.sleeve'), disc = find('.record'), pressing = find('.pressing')
-  const light = find('.light'), strip = find('.strip'), position = find('.position')
+  const light = find('.light'), position = find('.position')
   const hint = find('.hint'), time = find('.time'), error = find('.err')
   const rows = [...document.querySelectorAll('article')].map(row => ({
     row, start: +row.dataset.start, stop: +row.dataset.stop,
@@ -26,19 +26,19 @@
     const touch = 1-ease(progress/.22)
     const arc = bump(progress,.65,.215) * Math.sin(Math.PI*progress)
     const settle = bump(progress,.89,.055) * Math.sin(Math.PI*progress)
-    const zoom = 1+(closed-1)*(1-ease(progress))-.032*touch*ease(progress/.10)
-    const x = 427-184*jacket-6*settle
-    const dx = x+zoom*(43+376*slide+12*settle)
+    const zoom = closed+(1.275-closed)*ease(progress)-.035*touch*ease(progress/.10)
+    const x = 394-116*jacket-5*settle
+    const dx = x+113+239*slide+10*settle
     const y = 4*slide+3*touch*ease(progress/.10)
     const phase = angle*Math.PI/180
-    const tilt = 14+4.1*lift+5.6*arc-3*settle+speed*(.63*Math.sin(phase)+.36*Math.cos(2*phase))
-    const gleam = -14+14*lift+18*arc-9*settle+speed*(5.6*Math.sin(phase+.34)+3.1*Math.sin(2*phase-.45))
+    const tilt = 12+2*lift+5*arc-3*settle+speed*(.63*Math.sin(phase)+.36*Math.cos(2*phase))
+    const gleam = 55+33*lift+14*arc-7*settle+speed*(5.6*Math.sin(phase+.34)+3.1*Math.sin(2*phase-.45))
     function pose(obj, x, y, zoom, tilt, roll) {
       obj.style.transform = 'translate3d('+(width*(x-450)/900)+'px,'+(width*y/900)+'px,0) '+
         'translate(-50%,-50%) scale('+(zoom/2)+') perspective('+(8*width)+'px) rotateX('+tilt+'deg) rotateZ('+roll+'deg)'
     }
     if (progress !== lastPose) {
-      pose(sleeve, x, y, zoom, 14-1.6*slide, -1.6-1.9*jacket-.9*arc)
+      pose(sleeve, x, y, zoom, 12-1.5*slide, -1.6-.45*jacket-.9*arc)
       sleeve.style.setProperty('--gloss', (progress*100)+'%')
       lastPose = progress
     }
@@ -61,7 +61,6 @@
     lastTime = t
     const stamp = fmt(t)
     if (position.textContent !== stamp) position.textContent = stamp
-    strip.style.setProperty('--elapsed', clamp(t/248))
     const next = rows.find(r => t >= r.start && t < r.stop)
     if (current !== next) {
       current?.row.classList.remove('current')
@@ -79,7 +78,7 @@
       progress = running ? 1 : 0
       angle = speed = 0
     } else {
-      // Let the rim clear the sleeve before turning. Coast to a stop on pause,
+      // Bring the label into view before turning. Coast to a stop on pause,
       // then retract. A second tap reverses the motion without jumping.
       if (running) progress = clamp(progress+dt/1.24)
       else if (speed === 0) progress = clamp(progress-dt/.92)
@@ -109,7 +108,7 @@
     document.body.classList.toggle('playing', running)
     const showTime = running || (started && !audio.ended)
     hint.hidden = showTime
-    hint.textContent = audio.ended ? '轻触重播' : '轻触封面播放'
+    hint.textContent = audio.ended ? '轻触重播' : '轻触播放'
     time.hidden = !showTime
     sync()
     wake()

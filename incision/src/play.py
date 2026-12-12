@@ -34,26 +34,28 @@ for i,(name,desc) in enumerate(chapters):
     def xx(sec):return round((sec-t)*32,1)
     def yy(p):return round(76+(62-p)*1.59,1)
     s+=f'<article data-start="{t}" data-stop="{t+31}"><h2><span class="num">{i+1:02d}</span>{name}<time>{clock(t)} — {clock(t+31)}</time></h2><button type="button" class="track" aria-label="{name}，轻点图谱跳听"><svg viewBox="0 0 992 152" preserveAspectRatio="none" aria-hidden="true">'
-    for p in range(24,101,12):s+=f'<path d="M0 {yy(p)}h992" stroke="#2a2a27"/>'
-    for j in range(1,31):s+=f'<path d="M{j*32} 0v152" stroke="#242420"/>'
     for a,k,p,d,v,pan,end,*_ in score:
         a,p,d,v,end=map(float,[a,p,d,v,end])
         if a>=t+31 or a+d<=t:continue
         x,y,q,z=xx(a),yy(p),xx(a+d),yy(end)
         h=round(.45+v*.043,1)
-        color='#ff5724' if k in ('ice','bell','reverse') else '#f5efdc'
+        color='#f0390b' if k in ('ice','bell','reverse') else '#1a1816'
         if k in ('scrape','residue','bow','friction','cloud','breath'):
             mid=round((x+q)/2,1)
-            s+=f'<path d="M{x} {y} Q{mid} {y-3*h:.1f} {q} {z} Q{mid} {z+3*h:.1f} {x} {y}Z" fill="#c9c9bc" opacity=".39"/><path d="M{x} {y} C{mid} {y} {mid} {z} {q} {z}" stroke="#cecec2" fill="none"/>'
+            s+=f'<path d="M{x} {y} Q{mid} {y-3*h:.1f} {q} {z} Q{mid} {z+3*h:.1f} {x} {y}Z" fill="#383531" opacity=".16"/><path d="M{x} {y} C{mid} {y} {mid} {z} {q} {z}" stroke="#484541" stroke-opacity=".62" stroke-width=".66" vector-effect="non-scaling-stroke" fill="none"/>'
         else:
             if k=='reverse':x,q=q,x
             if k in ('reverse','bell'):h*=2.15
-            s+=f'<path d="M{x} {y-h*.56:.1f} L{q} {y} L{x} {y+h*.56:.1f}Z" fill="{color}" opacity=".71"/><path d="M{x} {y-h:.1f}v{2*h:.1f}" stroke="{color}" stroke-width="1.7" vector-effect="non-scaling-stroke"/>'
-    s+=f'<defs><linearGradient id="tail{i}"><stop stop-color="#f1eadb" stop-opacity=".9"/><stop offset="1" stop-color="#f1eadb" stop-opacity=".15"/></linearGradient></defs>'
+            s+=f'<path d="M{x} {y-h*.56:.1f} L{q} {y} L{x} {y+h*.56:.1f}Z" fill="{color}" opacity=".86"/><path d="M{x} {y-h:.1f}v{2*h:.1f}" stroke="{color}" stroke-width="1.45" vector-effect="non-scaling-stroke"/>'
+    s+=f'<defs><linearGradient id="tail{i}"><stop stop-color="var(--paper)" stop-opacity=".8"/><stop offset="1" stop-color="var(--paper)" stop-opacity="0"/></linearGradient></defs>'
     for a,b,kind in holes:
-        if b>t and a<t+31:
-            fill='#f1eadb' if kind=='silence' else f'url(#tail{i})'
-            s+=f'<rect x="{xx(a)}" width="{(b-a)*32:.2f}" y="0" height="152" fill="{fill}"/>'
+        if b<=t or a>=t+31:continue
+        silent=kind=='silence'
+        fill='var(--paper)' if silent else f'url(#tail{i})'
+        s+=f'<rect x="{xx(a)}" width="{(b-a)*32:.2f}" y="0" height="152" fill="{fill}"/>'
+        for sec in ([a,b] if silent else [a]):
+            opacity='.48' if silent else '.24'
+            s+=f'<path d="M{xx(sec)} 4v144" stroke="#5b5650" stroke-opacity="{opacity}" stroke-width=".75" vector-effect="non-scaling-stroke"/>'
     s+='</svg><i></i></button></article>'
 
 assets={
@@ -61,6 +63,9 @@ assets={
     'DISC':data(HERE/'pressing.webp'),
     'LIGHT':data(HERE/'reflection.webp'),
     'STYLE':(HERE/'listener.css').read_text(encoding='utf-8'),
+    'SONG':data(HERE/'regular.woff2'),
+    'SONG_BOLD':data(HERE/'bold.woff2'),
+    'LICENSE':(HERE/'OFL.txt').read_text(encoding='utf-8'),
     'SCRIPT':(HERE/'listener.js').read_text(encoding='utf-8'),
     'SCORE':s,
     'NOTES':''.join(f'<li><strong>{name}</strong>　{desc}</li>' for name,desc in chapters),
