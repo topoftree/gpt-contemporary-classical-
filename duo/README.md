@@ -1,6 +1,8 @@
 # 双唱片 · 切口 / 残差
 
-下载 [Records-Residual.html](Records-Residual.html) 后用浏览器打开。单文件已嵌入两张唱片的音乐、封面、字体和图谱，可离线播放。
+**[打开双唱片播放器](https://topoftree.github.io/gpt-contemporary-classical-/duo/Records-Residual.html)**
+
+下载 [Records-Residual.html](https://github.com/topoftree/gpt-contemporary-classical-/raw/refs/heads/main/duo/Records-Residual.html) 后用浏览器打开。单文件已嵌入两张唱片的音乐、封面、字体和图谱，可离线播放。
 
 左右滑动封面或点按 A、B 切换唱片。点按封面播放或暂停，轻触图谱跳听。切换时两张唱片各自保留播放位置。
 
