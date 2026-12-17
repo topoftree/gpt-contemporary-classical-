@@ -1,0 +1,10 @@
+{
+  "name": "residual-incision",
+  "private": true,
+  "version": "1.0.0",
+  "description": "双唱片交互乐谱",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node --check player.js && node --check spectrum.js && python3 check.py"
+  }
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN" data-side="B"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060a10">
+<title>残差 · 双唱片</title>
+<style>@STYLE@</style>
+<script type="text/plain" id="font-license">@LICENSE@</script>
+</head><body>
+<button type="button" class="deck" aria-label="播放《残差》，可左右滑动切换唱片" aria-describedby="help">
+  @SLIDES@
+</button>
+<header class="strip">
+  <div class="topline">
+    <span class="series">RESIDUAL</span>
+    <nav aria-label="切换唱片">
+      <button type="button" class="change" data-direction="-1" aria-label="上一张唱片"><svg viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7"/></svg></button>
+      <button type="button" data-pick="0" aria-label="切口" aria-pressed="false">A</button>
+      <button type="button" data-pick="1" aria-label="残差" aria-pressed="true">B</button>
+      <button type="button" class="change" data-direction="1" aria-label="下一张唱片"><svg viewBox="0 0 12 18" aria-hidden="true"><path d="M2 2 9 9l-7 7"/></svg></button>
+    </nav>
+  </div>
+  <div class="idline">
+    <h1 aria-live="polite"><span class="title">残差</span><small hidden>第三版 <span>/</span> 空拍</small></h1>
+    <button type="button" class="status" aria-label="播放">
+      <span class="hint">轻触播放</span><span class="position" hidden>00:00</span><span class="slash">/</span><span class="duration">04:36</span>
+    </button>
+  </div>
+</header>
+<p class="err" role="alert" hidden>无法播放，请重新点按封面。</p>
+<div id="help" class="sr">点按封面播放或暂停，左右滑动或按方向键换片。点按图谱可跳听。</div>
+<main>
+  <section class="album" id="incision" aria-label="切口" hidden>
+    @SCORE_A@
+    <section class="cues" aria-label="三处截断">
+      <p>三处截断 · 从前 8 秒听起</p>
+      <button type="button" class="mark" data-seek="116">02:04.000</button>
+      <button type="button" class="mark" data-seek="205.918">03:33.918</button>
+      <button type="button" class="mark" data-seek="239.018">04:07.018</button>
+    </section>
+    <details><summary>听谱说明</summary>
+      <p>轻触封套、唱片或时间可播放和暂停。左右滑动切换唱片，点按图谱跳听。每行 31 秒，位置越高，音区越高。</p>
+      <p>黑点代表琴键和机械敲击，灰线代表滑音与颗粒，橙色代表钟声与金属共振。灰色竖线标记余音的起点，两条竖线之间的空白为静默。</p>
+      <ol>@NOTES_A@</ol>
+    </details>
+  </section>
+  <section class="album" id="residual" aria-label="残差">
+    @SCORE_B@
+    <section class="cues" aria-label="五音动机的三次出现">
+      <p>同一句话</p>
+      <button type="button" class="mark" data-seek="0">原声</button>
+      <button type="button" class="mark" data-seek="218">相消</button>
+      <button type="button" class="mark" data-seek="242">残差</button>
+    </section>
+    <blockquote>你把我调准了。<br>我却想要回那一点颤抖。<br>那是我念到你的名字时，<br>唯一没有学会重复的部分。</blockquote>
+    <details><summary>听谱说明</summary>
+      <p>轻触封面或时间播放和暂停，左右滑动换片。点按任意一行，直接听那个位置。</p>
+      <p>银白点云取自成品录音的频谱。越高，频率越高；越亮，声音越强。荧光黄标出被分离出来、又被重新演奏的残差。</p>
+      <p>我用一组窄带滤波器提取接近谱面音高及其整数倍的频率，再把它们从原声里减去。最后 34 秒，只让这些差值发声。</p>
+      <ol>@NOTES_B@</ol>
+    </details>
+  </section>
+</main>
+<footer>钢琴采样取自 Alexander Holm 的 <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>，按 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> 使用，经变调、滤波、颗粒处理和频谱重构。</footer>
+<script id="spectrum" type="text/plain">@SPECTRUM@</script>
+<script id="marks" type="application/json">@MARKS@</script>
+<audio hidden preload="metadata" playsinline src="data:audio/mpeg;base64,@AUDIO_A@"></audio>
+<audio hidden preload="metadata" playsinline src="data:audio/mpeg;base64,@AUDIO_B@"></audio>
+<script>@SCRIPT@</script>
+</body></html>
